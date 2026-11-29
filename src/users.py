@@ -1,0 +1,1 @@
+ALICE = {"email": "alice@buzzhive.com", "password": "alice123"}
