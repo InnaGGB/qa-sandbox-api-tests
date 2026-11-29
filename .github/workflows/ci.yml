@@ -11,16 +11,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout test repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Checkout sandbox app
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: manikosto/qa-automation-sandbox
           path: sandbox
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
