@@ -1,0 +1,52 @@
+name: API tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout test repo
+        uses: actions/checkout@4
+
+      - name: Checkout sandbox app
+        uses: actions/checkout@4
+        with:
+          repository: manikosto/qa-automation-sandbox
+          path: sandbox
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Start sandbox (db and backend only)
+        working-directory: sandbox
+        run: docker compose up -d --build bd backend
+
+      - name: Wait for backend health
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8000/api/health && exit 0
+            sleep 2
+          done
+          echo "Backend didn't become healthy"
+          exit 1
+
+      - name: Run tests
+        run: pytest -v
+
+      - name: Backend logs on failure
+        if: failure()
+        working-directory: sandbox
+        run: docker compose logs backend
+
+
