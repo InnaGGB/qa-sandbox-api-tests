@@ -11,10 +11,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout test repo
-        uses: actions/checkout@4
+        uses: actions/checkout@v4
 
       - name: Checkout sandbox app
-        uses: actions/checkout@4
+        uses: actions/checkout@v4
         with:
           repository: manikosto/qa-automation-sandbox
           path: sandbox
@@ -30,7 +30,7 @@ jobs:
 
       - name: Start sandbox (db and backend only)
         working-directory: sandbox
-        run: docker compose up -d --build bd backend
+        run: docker compose up -d --build db backend
 
       - name: Wait for backend health
         run: |
@@ -38,7 +38,7 @@ jobs:
             curl -sf http://localhost:8000/api/health && exit 0
             sleep 2
           done
-          echo "Backend didn't become healthy"
+          echo "Backend did not become healthy"
           exit 1
 
       - name: Run tests
@@ -48,5 +48,3 @@ jobs:
         if: failure()
         working-directory: sandbox
         run: docker compose logs backend
-
-
