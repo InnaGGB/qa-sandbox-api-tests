@@ -1,5 +1,6 @@
 from src.auth_client import AuthClient
 from src.users import ALICE
+import pytest
 
 
 def test_login_as_regular_user():
@@ -12,8 +13,15 @@ def test_login_as_regular_user():
     assert isinstance(body["refresh_token"], str) and body["refresh_token"].strip()
 
 
-def test_login_with_wrong_password_returns_401():
-    response = AuthClient().login(ALICE["email"], "qwerty12345")
+@pytest.mark.parametrize(
+    "email, password",
+    [
+        pytest.param(ALICE["email"], "secret1", id="wrong_password_case"),
+        pytest.param("second@example.com", "secret2", id="wrong_email_case"),
+    ],
+)
+def test_login_with_wrong_creds_returns_401(email, password):
+    response = AuthClient().login(email, password)
     body = response.json()
 
     assert response.status_code == 401
